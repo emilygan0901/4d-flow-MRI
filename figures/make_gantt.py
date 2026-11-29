@@ -33,7 +33,7 @@ TASKS = [
 ]
 MILESTONES = [("M0", d(1, 17), 4), ("M1", d(1, 31), 5), ("M2", d(2, 28), 6), ("M3", d(3, 31), 8),
               ("M4", d(4, 30), 9), ("M5", d(6, 13), 12)]
-DECISIONS = [("D1, D4", d(1, 31)), ("D2", d(2, 28)), ("D3", d(4, 30))]
+DECISIONS = [("D4", d(1, 31)), ("D1", d(2, 14)), ("D2", d(2, 28)), ("D3", d(4, 30))]
 
 fig, ax = plt.subplots(figsize=(6.4, 4.4))
 n = len(TASKS)
@@ -60,13 +60,13 @@ for lab, dt, row in MILESTONES:
     ax.text(mdates.date2num(dt) + (-2.5 if left else 2.5), y + 0.38, lab, fontsize=9, fontweight="bold", color=INK,
             va="bottom", ha="right" if left else "left", zorder=6)
 # decision points: thin dashed red lines behind the bars, labels in boxes above the plot
-for lab, dt in DECISIONS:
+for k, (lab, dt) in enumerate(DECISIONS):
     x = mdates.date2num(dt)
     ax.axvline(x, color=RED, lw=1.4, ls=(0, (4, 3)), zorder=2, alpha=0.9)
-    ax.text(x, n - 0.2, lab, ha="center", va="bottom", fontsize=9.5, fontweight="bold", color=RED,
+    ax.text(x, n - 0.2 + (0.75 if k % 2 else 0), lab, ha="center", va="bottom", fontsize=9.5, fontweight="bold", color=RED,
             bbox=dict(boxstyle="round,pad=0.2", fc="white", ec=RED, lw=0.8), zorder=7, clip_on=False)
 ax.set_yticks(range(n), [t[0] for t in TASKS][::-1], fontsize=9.5)
-ax.set_ylim(-0.7, n + 0.6)
+ax.set_ylim(-0.7, n + 1.3)
 ax.set_xlim(mdates.date2num(d(10, 1)), mdates.date2num(d(6, 30)))
 ax.xaxis.set_major_locator(mdates.MonthLocator())
 ax.xaxis.set_major_formatter(mdates.DateFormatter("%b\n%Y"))

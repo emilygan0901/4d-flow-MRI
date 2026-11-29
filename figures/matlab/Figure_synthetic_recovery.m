@@ -59,7 +59,9 @@ text(ax, 1.62, 0.83, '80% target power', 'HorizontalAlignment', 'right', 'Vertic
 dx = 0.025;   % small horizontal offset so overlapping points stay visible
 p1 = plot(ax, P(:, 1) - dx, P(:, 2), '-o', 'Color', C.teal, 'LineWidth', 1.6, 'MarkerSize', 7, 'MarkerFaceColor', C.teal, 'MarkerEdgeColor', 'w');
 p2 = plot(ax, P(:, 1) + dx, P(:, 3), '-s', 'Color', C.grey, 'LineWidth', 1.6, 'MarkerSize', 7, 'MarkerFaceColor', C.grey, 'MarkerEdgeColor', 'w');
-xlim(ax, [-0.05 1.65]); ylim(ax, [0 1]); set(ax, 'YTick', 0:0.2:1, 'YTickLabel', {'0', '20', '40', '60', '80', '100'});
+xlim(ax, [-0.05 1.65]); ylim(ax, [0 1]);
+set(ax, 'XTick', P(:, 1)', 'XTickLabel', arrayfun(@(v) sprintf('%.2f', v), P(:, 1)', 'UniformOutput', false));
+set(ax, 'YTick', 0:0.2:1, 'YTickLabel', {'0', '20', '40', '60', '80', '100'});
 xlabel(ax, 'Planted helicity difference (Cohen''s d)', 'Color', C.ink);
 ylabel(ax, 'Cohorts with a significant feature (%)', 'Color', C.ink);
 lg2 = legend(ax, [p1 p2], {'Autoencoder', 'PCA'}, 'Box', 'off', 'Color', 'none', 'FontSize', 7.5);
