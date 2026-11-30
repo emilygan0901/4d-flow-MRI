@@ -1,7 +1,7 @@
 # =====================================================================
 #  LDS 4D Flow MRI pipeline - locked processing settings
 #  Version: v1.0 (frozen from phantom validation)
-#  Owner: Emily Gan    Supervisor: Dr Muhammad Usman
+#  Owner: Emily Gan
 #
 #  Rule: once frozen, these settings are applied unchanged to every
 #  subject. Any change after 17 Jan (data verified) is logged in the
@@ -74,7 +74,7 @@ segmentation:
 
 centreline_and_planes:
   centreline: "VMTK"
-  n_planes: 20                 # 8 ascending, 4 arch, 8 descending (Ruiz-Munoz [7], Garrido-Oliver [9])
+  n_planes: 20                 # 8 ascending, 4 arch, 8 descending (after Ruiz-Munoz et al. 2022 and Garrido-Oliver et al.)
   regions: {ascending: 8, arch: 4, descending: 8}
   sampling_grid: {radial: 16, circumferential: 32}
   temporal_phases: 20          # resampled, normalised to RR interval

@@ -46,7 +46,7 @@ def rect(x, y, w, h, fill, stroke, sw=1.3, r=6, dash=None, name=None, solid=True
     if name and solid: boxes.append((name, x, y, x + w, y + h))
 
 import json, os, re as _re
-_RM = json.load(open(os.environ["REFMAP"])) if os.environ.get("REFMAP") else None
+_RM = None   # reference numbers below already follow the report list
 def renum(s):
     if not _RM: return s
     def grp(m):
@@ -109,19 +109,19 @@ def edge(p, q, label=None, lpos=0.5, src=None, dst=None, dash=False, via=None, l
 C = {}
 def cl(*a, **k): c = Cluster(*a, **k); C[c.name] = c; return c
 Y = 420                                         # row of the LDS and 4D Flow MRI ellipses
-cl("gen", "lds", "Genetics", ["TGF-β pathway genes TGFBR1/2, SMAD2/3, TGFB2/3 [3][5]", "Autosomal dominant inheritance [3][5]", "Estimated 1 in 50,000 people [41]"], 0, 24)
-cl("prob", "lds", "Problems caused", ["Aortic dilatation and dissection [1][3][4]", "Dissection below surgical thresholds [1][6]", "Aneurysms and tortuosity in other arteries [1][5]", "Heterogeneous expression [4][5]"], 1, 24)
-cl("clin", "lds", "Clinical features", ["Arterial tortuosity [1][5]", "Craniofacial, skeletal and skin features [4][5]"], 2, 130)
-cl("mfs", "lds", "Marfan syndrome [7][9][12]", ["Caused by FBN1 (fibrillin-1) [5]", "Overlapping phenotype, LDS dissects at smaller size [1][5]", "Similar IRF, WSS and stiffness changes [7][8]", "Higher SFRR in proximal descending aorta in LDS [8]"], 3, 24)
-cl("meas", "img", "Measurement", ["3D velocity across the cardiac cycle [2]", "Standardised consensus protocol [2]"], 4, 130)
-cl("seg", "img", "Segmentation target", ["Thoracic lumen on derived angiogram [8][22]", "Include descending aorta [7][8]", "TotalSegmentator MRI [24], nnU-Net [25]"], 5, 24)
-cl("wf", "img", "Imaging workflow", ["Patient preparation · ECG, breathing [2]", "Acquisition · VENC, ECG and respiratory gating [2]", "Pre-processing · phase, noise, aliasing [2][21]", "Segmentation on derived angiogram [13][23]", "Post-processing · pathlines, vortices [2]", "Flow and parameter quantification [7][8]"], 6, 24)
-cl("opt", "img", "Pre-processing options", ["Background phase · WAR+MSAC, WRLS [22]", "Anti-aliasing · Laplacian unwrapping [21]", "Centreline · VMTK [26]", "Pipelines · SlicerHeart [22], automated aortic [20]"], 7, 150)
-cl("treat", "lds", "Treatment", ["Beta-blockers or ARBs [5]", "Gene-specific surgical thresholds [5]"], 1, 588)
-cl("diag", "lds", "Diagnosis", ["Echocardiography and CT/MR angiography [5]", "Genetic testing [3][5]", "Serial aortic diameter [5]"], 2, 528)
-cl("apps", "dl", "Current applications", ["Aortic segmentation [13][23]", "Automated analysis pipelines [20]", "Classification on handcrafted features [14]", "Unsupervised clustering of haemodynamics [15]"], 0, 400)
-cl("par", "bio", "Predefined parameters", ["WSS · wall loading [7][9][10]", "PWV · stiffness [2][8]", "IRF · rotation [7][8]", "SFRR · flow reversal [8]"], 6, 588)
-cl("stat", "bio", "Statistical analysis", ["Group comparison [7][8]", "Phenotyping by clustering [12]"], 7, 588)
+cl("gen", "lds", "Genetics", ["TGF-β pathway genes TGFBR1/2, SMAD2/3, TGFB2/3 [2][3]", "Autosomal dominant inheritance [2][3]", "Estimated 1 in 50,000 people [4]"], 0, 24)
+cl("prob", "lds", "Problems caused", ["Aortic dilatation and dissection [2][5][7]", "Dissection below surgical thresholds [5][6]", "Aneurysms and tortuosity in other arteries [3][5]", "Heterogeneous expression [3][7]"], 1, 24)
+cl("clin", "lds", "Clinical features", ["Arterial tortuosity [3][5]", "Craniofacial, skeletal and skin features [3][7]"], 2, 130)
+cl("mfs", "lds", "Marfan syndrome [9][10][13]", ["Caused by FBN1 (fibrillin-1) [3]", "Overlapping phenotype, LDS dissects at smaller size [3][5]", "Similar IRF, WSS and stiffness changes [1][9]", "Higher SFRR in proximal descending aorta in LDS [1]"], 3, 24)
+cl("meas", "img", "Measurement", ["3D velocity across the cardiac cycle [8]", "Standardised consensus protocol [8]"], 4, 130)
+cl("seg", "img", "Segmentation target", ["Thoracic lumen on derived angiogram [1][22]", "Include descending aorta [1][9]", "TotalSegmentator MRI [24], nnU-Net [25]"], 5, 24)
+cl("wf", "img", "Imaging workflow", ["Patient preparation · ECG, breathing [8]", "Acquisition · VENC, ECG and respiratory gating [8]", "Pre-processing · phase, noise, aliasing [8][41]", "Segmentation on derived angiogram [15][34]", "Post-processing · pathlines, vortices [8]", "Flow and parameter quantification [1][9]"], 6, 24)
+cl("opt", "img", "Pre-processing options", ["Background phase · WAR+MSAC, WRLS [22]", "Anti-aliasing · Laplacian unwrapping [41]", "Centreline · VMTK [26]", "Pipelines · SlicerHeart [22], automated aortic [14]"], 7, 150)
+cl("treat", "lds", "Treatment", ["Beta-blockers or ARBs [3]", "Gene-specific surgical thresholds [3]"], 1, 588)
+cl("diag", "lds", "Diagnosis", ["Echocardiography and CT/MR angiography [3]", "Genetic testing [2][3]", "Serial aortic diameter [3]"], 2, 528)
+cl("apps", "dl", "Current applications", ["Aortic segmentation [15][34]", "Automated analysis pipelines [14]", "Classification on handcrafted features [16]", "Unsupervised clustering of haemodynamics [17]"], 0, 400)
+cl("par", "bio", "Predefined parameters", ["WSS · wall loading [9][10][11]", "PWV · stiffness [1][8]", "IRF · rotation [1][9]", "SFRR · flow reversal [1]"], 6, 588)
+cl("stat", "bio", "Statistical analysis", ["Group comparison [1][9]", "Phenotyping by clustering [13]"], 7, 588)
 
 # ---------------- main areas ----------------
 lds = Ell("lds", "lds", ["LOEYS-DIETZ", "SYNDROME"], col(2) + CW / 2, Y)
@@ -129,10 +129,10 @@ img = Ell("img", "img", ["4D FLOW MRI"], col(5) + CW / 2, Y)
 ctr = Ell("ctr", None, ["Deep Learning / Machine Learning", "Analysis of Cardiac 4D Flow MRI", "in Patients with", "Loeys-Dietz Syndrome"], (col(3) + col(4) + CW) / 2, Y + 240, 200, 82, 17.5)
 dl = Ell("dl", "dl", ["DEEP", "LEARNING"], col(1) + CW / 2 + 30, Y + 420)
 bio = Ell("bio", "bio", ["HAEMODYNAMIC", "BIOMARKERS"], col(5) + CW / 2, Y + 510)
-cl("small", "dl", "Small-data strategies", ["Small studies overestimate performance [16]", "Subject-level nested cross-validation [16][37]", "Limited benefit of transfer learning [17]", "Compact models with a linear baseline [16][17]"], 0, dl.cy - 19)
-cl("interp", "dl", "Interpretability", ["Sanity checks by weight randomisation [18]", "Saliency unreliable in medical images [19]"], 2, dl.cy + 62)
-cl("arch", "dl", "Architectures", ["CNNs for aortic segmentation [13][23][25]", "Convolutional autoencoder (this project)", "PCA as a linear baseline (this project)"], 1, dl.cy + 100)
-cl("lim", "bio", "Limitations", ["Sparse sampling at selected planes [8][12]", "Values depend on processing software [11]", "Small cohorts, parameters fixed in advance [8][12]"], 7, C["stat"].y + C["stat"].h + 46)
+cl("small", "dl", "Small-data strategies", ["Small studies overestimate performance [18]", "Subject-level nested cross-validation [18][37]", "Limited benefit of transfer learning [19]", "Compact models with a linear baseline [18][19]"], 0, dl.cy - 19)
+cl("interp", "dl", "Interpretability", ["Sanity checks by weight randomisation [20]", "Saliency unreliable in medical images [21]"], 2, dl.cy + 62)
+cl("arch", "dl", "Architectures", ["CNNs for aortic segmentation [15][25][34]", "Convolutional autoencoder (this project)", "PCA as a linear baseline (this project)"], 1, dl.cy + 100)
+cl("lim", "bio", "Limitations", ["Sparse sampling at selected planes [1][13]", "Values depend on processing software [12]", "Small cohorts, parameters fixed in advance [1][13]"], 7, C["stat"].y + C["stat"].h + 46)
 
 # project data boxes
 def proj(name, x, y, w, title, lines, bullets=False):
@@ -158,7 +158,7 @@ fh_y = max(C["lim"].y + C["lim"].h, bio.cy + bio.ry) + 62
 fw, fstep = 200, 218
 fx = [col(7) + CW - fw - (4 - i) * fstep for i in range(5)]
 fy = fh_y + 66
-f_items = [renum(t) for t in ["Changes precede dilation [7]", "Altered in LDS, like Marfan [8]", "Inconsistent WSS direction [7][9][10]", "Flow and diameter can disagree [12]", "No outcome prediction yet [2][8]"]]
+f_items = [renum(t) for t in ["Changes precede dilation [9]", "Altered in LDS, like Marfan [1]", "Inconsistent WSS direction [9][10][11]", "Flow and diameter can disagree [13]", "No outcome prediction yet [1][8]"]]
 bg, bd, tx, _ = FAM["bio"]
 fcx = bio.cx
 rect(fx[0] - 14, fh_y - 10, fx[-1] + fw + 14 - (fx[0] - 14), 66 + 52 + 20, bg + "8C", "none", 0, 12)

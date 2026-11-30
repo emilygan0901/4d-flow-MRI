@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "Deep learning analysis of cardiac 4D Flow MRI in patients with Loeys-Dietz syndrome"
+type: software
+authors:
+  - family-names: Gan
+    given-names: Emily
+    affiliation: "Department of Bioengineering, Imperial College London"
+repository-code: "https://github.com/emilygan0901/4d-flow-MRI"
+date-released: "2026-11-30"
+version: "1.0.0"
+keywords:
+  - "4D Flow MRI"
+  - "Loeys-Dietz syndrome"
+  - "aortic haemodynamics"
+  - "deep learning"
+  - "autoencoder"

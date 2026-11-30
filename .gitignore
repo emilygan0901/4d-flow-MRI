@@ -40,3 +40,9 @@ synthetic/data/
 
 # Non-patient result tables used by the MATLAB figure scripts
 !figures/matlab/tables/*.csv
+figures/schematic/panel_F.png
+
+# literature map build files
+figures/mindmap/fonts/
+figures/mindmap/node_modules/
+figures/mindmap/package*.json
