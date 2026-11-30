@@ -45,11 +45,20 @@ def rect(x, y, w, h, fill, stroke, sw=1.3, r=6, dash=None, name=None, solid=True
     svg.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{r}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{d}/>')
     if name and solid: boxes.append((name, x, y, x + w, y + h))
 
+import json, os, re as _re
+_RM = json.load(open(os.environ["REFMAP"])) if os.environ.get("REFMAP") else None
+def renum(s):
+    if not _RM: return s
+    def grp(m):
+        nums = sorted(_RM[n] for n in _re.findall(r"\[(\d+)\]", m.group(0)))
+        return "".join(f"[{n}]" for n in nums)
+    return _re.sub(r"(?:\[\d+\])+", grp, s)
+
 class Cluster:
     def __init__(s, name, fam, title, items, ci, y, width=CW):
-        s.name, s.fam, s.title, s.items, s.x, s.y, s.w = name, fam, title, items, col(ci), y, width
+        s.name, s.fam, s.title, s.items, s.x, s.y, s.w = name, fam, renum(title), [renum(t) for t in items], col(ci), y, width
         s.iw = s.w - 30
-        s.wr = [wrap(t, s.iw - 12, ES) for t in items]
+        s.wr = [wrap(t, s.iw - 12, ES) for t in s.items]
         s.hh = 38
         s.ih = [len(l) * LH + 14 for l in s.wr]
         s.h = s.hh + 10 + sum(s.ih) + 7 * (len(items) - 1)
@@ -100,7 +109,7 @@ def edge(p, q, label=None, lpos=0.5, src=None, dst=None, dash=False, via=None, l
 C = {}
 def cl(*a, **k): c = Cluster(*a, **k); C[c.name] = c; return c
 Y = 420                                         # row of the LDS and 4D Flow MRI ellipses
-cl("gen", "lds", "Genetics", ["TGF-β pathway genes TGFBR1/2, SMAD2/3, TGFB2/3 [3][5]", "~75% de novo, ~25% inherited [5]", "~1 in 100,000 people [4]"], 0, 24)
+cl("gen", "lds", "Genetics", ["TGF-β pathway genes TGFBR1/2, SMAD2/3, TGFB2/3 [3][5]", "Autosomal dominant inheritance [3][5]", "Estimated 1 in 50,000 people [41]"], 0, 24)
 cl("prob", "lds", "Problems caused", ["Aortic dilatation and dissection [1][3][4]", "Dissection below surgical thresholds [1][6]", "Aneurysms and tortuosity in other arteries [1][5]", "Heterogeneous expression [4][5]"], 1, 24)
 cl("clin", "lds", "Clinical features", ["Arterial tortuosity [1][5]", "Craniofacial, skeletal and skin features [4][5]"], 2, 130)
 cl("mfs", "lds", "Marfan syndrome [7][9][12]", ["Caused by FBN1 (fibrillin-1) [5]", "Overlapping phenotype, LDS dissects at smaller size [1][5]", "Similar IRF, WSS and stiffness changes [7][8]", "Higher SFRR in proximal descending aorta in LDS [8]"], 3, 24)
@@ -149,7 +158,7 @@ fh_y = max(C["lim"].y + C["lim"].h, bio.cy + bio.ry) + 62
 fw, fstep = 200, 218
 fx = [col(7) + CW - fw - (4 - i) * fstep for i in range(5)]
 fy = fh_y + 66
-f_items = ["Changes precede dilation [7]", "Altered in LDS, like Marfan [8]", "Inconsistent WSS direction [7][9][10]", "Flow and diameter can disagree [12]", "No outcome prediction yet [2][8]"]
+f_items = [renum(t) for t in ["Changes precede dilation [7]", "Altered in LDS, like Marfan [8]", "Inconsistent WSS direction [7][9][10]", "Flow and diameter can disagree [12]", "No outcome prediction yet [2][8]"]]
 bg, bd, tx, _ = FAM["bio"]
 fcx = bio.cx
 rect(fx[0] - 14, fh_y - 10, fx[-1] + fw + 14 - (fx[0] - 14), 66 + 52 + 20, bg + "8C", "none", 0, 12)
