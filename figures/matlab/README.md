@@ -1,13 +1,13 @@
-# MATLAB report figures
+# MATLAB validation figures
 
-Publication versions of Figures 4–6 of the planning report, in the same colours as the other figures.
+MATLAB versions of the three validation figures, in the same colours as the Python figures.
 
 1. `python figures/matlab/export_csv.py` (from the repository root) writes the result tables in `tables/`.
    They hold only phantom, synthetic and public CC BY 4.0 results, no study data.
 2. In MATLAB, `cd figures/matlab` and run
-   - `Figure_phantom_validation` (Figure 4)
-   - `Figure_clinical_agreement` (Figure 5)
-   - `Figure_synthetic_recovery` (Figure 6)
+   - `Figure_phantom_validation`, digital phantom results
+   - `Figure_clinical_agreement`, agreement with Circle cvi42
+   - `Figure_synthetic_recovery`, synthetic feature recovery
 
 Each script saves a 300 dpi PNG and a vector PDF to `figures/` with the suffix `_matlab`.
 No toolboxes are needed, and the scripts also run in GNU Octave 8+.

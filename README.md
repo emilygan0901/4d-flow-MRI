@@ -1,21 +1,15 @@
-# Deep Learning Analysis of 4D Flow MRI in Loeys-Dietz Syndrome
+# 4D Flow MRI Analysis Pipeline for the Thoracic Aorta
 
-Code and validation for a final year project in the Department of Bioengineering, Imperial College London (2026–2027).
+An automated, validated pipeline for cardiac 4D Flow MRI of the thoracic aorta, developed for a study of aortic haemodynamics in Loeys-Dietz syndrome (LDS).
 
-The project builds an automated pipeline for cardiac 4D Flow MRI of the thoracic aorta and applies it to 21 patients with Loeys-Dietz syndrome (LDS) and 12 healthy volunteers. Established haemodynamic parameters are measured as a reference. An unsupervised convolutional autoencoder is then used to test whether the time-resolved velocity field carries information that distinguishes LDS from healthy aortas beyond what these parameters and aortic diameter capture.
+The pipeline corrects and segments 4D Flow MRI scans, samples the velocity field on 20 planes along the aortic centreline, and measures established haemodynamic parameters such as flow, flow reversal, in-plane rotational flow and pulse wave velocity. The same planes feed a compact convolutional autoencoder, with principal component analysis (PCA) as a linear baseline, which learns features of the time-resolved velocity field without labels.
 
-This repository holds the processing pipeline, the locked processing settings, and every test that was run before any study data were seen: digital phantoms with known ground truth, public clinical scans with reference measurements, and synthetic aortas with planted group differences.
-
-![Study schematic](figures/Figure_study_schematic.png)
-
-*Study schematic (Figure 2 of the planning report). (A) Pre-processing, (B) established parameters on 20 planes, (C) unsupervised feature learning with a PCA baseline, (D) interpretation, (E) confirmatory group comparison, (F) exploratory analysis within LDS. Panel values are illustrative.*
+Every processing step was validated before any study data were used, on digital phantoms with analytic ground truth, on public clinical scans with independent reference measurements, and on synthetic aortas with known geometry, flow and acquisition.
 
 > **No patient data are stored in this repository.** All study scans, and everything derived from them, are processed only inside the Imperial College Secure Enclave, which has no internet access. The `.gitignore` blocks imaging, mask, feature and table formats. The only data used here are digital phantoms, synthetic aortas and public clinical scans released under CC BY 4.0.
 
 ## Contents
 
-- [Aims and hypotheses](#aims-and-hypotheses)
-- [Project status](#project-status)
 - [Repository structure](#repository-structure)
 - [Installation](#installation)
 - [Processing pipeline](#processing-pipeline)
@@ -29,28 +23,6 @@ This repository holds the processing pipeline, the locked processing settings, a
 - [Acknowledgements](#acknowledgements)
 - [Licence](#licence)
 
-## Aims and hypotheses
-
-| | Hypothesis | Status in the analysis |
-|---|---|---|
-| **H1** | The pipeline reproduces published differences between LDS patients and volunteers, namely lower in-plane rotational flow (IRF) and wall shear stress (WSS), higher pulse wave velocity (PWV), and higher flow reversal in the proximal descending aorta. | Confirmatory |
-| **H2** | Features learned by an unsupervised autoencoder discriminate LDS from volunteers better than established parameters, measured by subject-level cross-validated AUC. | Confirmatory, primary |
-| **H3** | The learned features are physiologically interpretable, highlighting plausible regions and cardiac phases and correlating with at least one established parameter. | Descriptive, pre-specified criteria |
-
-## Project status
-
-| Milestone | Target date | Status |
-|---|---|---|
-| Phantom validation and locked settings (v1.0) | Nov 2026 | Complete |
-| Dry run on 15 public clinical scans | Nov 2026 | Complete |
-| Synthetic feature-recovery and power test (300 aortas) | Nov 2026 | Complete |
-| M0 Volunteer data accessible, pipeline running in the Secure Enclave | 17 Jan 2027 | Planned |
-| M1 Verified pre-processing of volunteer scans | 31 Jan 2027 | Planned |
-| M2 Verified parameter pipeline | 28 Feb 2027 | Planned |
-| M3 Pipeline freeze, group comparison and baseline results | 31 Mar 2027 | Planned |
-| M4 Cross-validated deep learning results | 30 Apr 2027 | Planned |
-| M5 Final report | 13 Jun 2027 | Planned |
-
 ## Repository structure
 
 | Path | Contents |
@@ -63,9 +35,8 @@ This repository holds the processing pipeline, the locked processing settings, a
 | [`validation/results/`](validation/results) | Summary results of every test (JSON, numbers only) |
 | [`validation/record_versions.py`](validation/record_versions.py) | Writes the 3D Slicer, Python and package versions into the config |
 | [`synthetic/`](synthetic) | Synthetic 4D Flow aortas, the autoencoder and PCA baseline, and their evaluation |
-| [`figures/`](figures) | Scripts and outputs for every figure in the planning report |
-| [`figures/matlab/`](figures/matlab) | MATLAB (or GNU Octave) versions of Figures 4–6, with their non-patient result tables |
-| [`figures/mindmap/`](figures/mindmap) | Literature concept map (Figure A1) |
+| [`figures/`](figures) | Scripts and outputs of the validation figures |
+| [`figures/matlab/`](figures/matlab) | MATLAB (or GNU Octave) versions of the validation figures, with their result tables |
 
 ## Installation
 
@@ -79,7 +50,7 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-The processing functions come from [`slicerheart_4dflow`](https://github.com/JolleyLab/slicerheart_4dflow) 0.5.2, which runs as a plain Python library. 3D Slicer (5.12.4 was used) is needed only to view cases interactively (`validation/clinical/open_case_in_slicer.py`) and to record versions inside Slicer. MATLAB or GNU Octave 8 or later is needed only for the MATLAB figure versions. Node.js with Playwright is needed only to render the literature map.
+The processing functions come from [`slicerheart_4dflow`](https://github.com/JolleyLab/slicerheart_4dflow) 0.5.2, which runs as a plain Python library. 3D Slicer (5.12.4 was used) is needed only to view cases interactively (`validation/clinical/open_case_in_slicer.py`) and to record versions inside Slicer. MATLAB or GNU Octave 8 or later is needed only for the MATLAB figure versions.
 
 ## Processing pipeline
 
@@ -96,7 +67,7 @@ Every subject is processed with the same locked settings. Each choice was fixed 
 | Plane sampling | Polar grid normalised to lumen radius | 16 radii × 32 angles, axial, radial and circumferential components | Test 3 |
 | Cardiac phase | Fourier resampling over the RR interval (linear if gating is prospective) | 20 phases | Test 4 |
 | PWV | Intersecting-tangent foot, regression of arrival time on centreline distance | All 20 planes | Test 5 |
-| WSS | Quadratic wall fit, viscosity 3.5 mPa·s | Reported descriptively only | WSS test, test 7 |
+| WSS | Quadratic wall fit, viscosity 3.5 mPa·s | Relative comparisons only | WSS test, test 7 |
 | Feature learning | Convolutional autoencoder (258,276 parameters, 8 latent features), PCA with 8 components as baseline | One plane at a time, features averaged per subject | Synthetic test |
 
 The autoencoder takes 60 channels per plane (20 phases × 3 velocity components) on the 16 × 32 polar grid. Its convolutions wrap around the vessel circumference, and the loss is the mean squared error over lumen points only.
@@ -111,7 +82,7 @@ The tests use the analytic digital phantoms of `slicerheart_4dflow` 0.5.2. They 
 |---|---|---|---|
 | Background phase correction, 5 methods | Chest, 5 seeds | Residual static-tissue velocity 15.16 mm/s uncorrected, 0.23 mm/s with WAR+MSAC (WRLS 0.21, MSAC 0.43, ARTO 0.46, OLS 0.89) | WAR+MSAC chosen. It is within seed SD of WRLS and also rejects wrap-around |
 | Phase unwrapping | Womersley tube, radius 12 mm, 2.5 mm voxels, SNR 1.8, 5 seeds | VENC 600 mm/s with 9.7% of voxels wrapped. Stroke volume error −41.7% raw, −1.0% after unwrapping | **Pass** |
-| WSS against voxel size | Womersley and steady tubes, noise free | Peak WSS error −12% at 0.5 mm, −39% at 1 mm, −59% at 2 mm, −65% at 2.5 mm | WSS kept descriptive |
+| WSS against voxel size | Womersley and steady tubes, noise free | Peak WSS error −12% at 0.5 mm, −39% at 1 mm, −59% at 2 mm, −65% at 2.5 mm | Bias quantified |
 | 1. Encoding axes and sign | Stenosis, 6 known swaps and flips, 3 seeds | 21 of 21 corrupted inputs recovered | **Pass** |
 | 2. Flow conservation | 30% stenosis at 2.5 mm, SNR 12, 13 planes, 5 seeds, plus bifurcation | Net flow within 3.6% at every plane (SD between planes 1.2%). Bifurcation split 0.600 (true 0.600) | < 5%: **pass** |
 | 3a. Polar sampling | Poiseuille tube oblique to the grid | At 2.5 mm and SNR 12, profile RMSE 2.7% of peak, in-plane 0.4%, flow −0.5% | < 2%: **pass** |
@@ -123,7 +94,7 @@ The tests use the analytic digital phantoms of `slicerheart_4dflow` 0.5.2. They 
 
 <p align="center"><img src="figures/Figure_phantom_validation_matlab.png" width="85%" alt="Phantom validation figure"></p>
 
-*Figure 4. (A) Residual static-tissue velocity after each background correction. (B) Flow in an aliased pulsatile tube before and after unwrapping. (C) WSS error against voxel size. (D) Estimated against true PWV for two-plane and 20-plane estimates.*
+*Phantom validation. (A) Residual static-tissue velocity after each background correction. (B) Flow in an aliased pulsatile tube before and after unwrapping. (C) WSS error against voxel size. (D) Estimated against true PWV for two-plane and 20-plane estimates.*
 
 ### 2. Public clinical scans
 
@@ -140,11 +111,11 @@ The tests use the analytic digital phantoms of `slicerheart_4dflow` 0.5.2. They 
 | Flow conservation between neighbouring planes | Median spread 12.1% (maximum 63%), above the 5% consensus tolerance |
 | Polar grid flow against plane flow | Bias −8.3%, smaller in large vessels (−2.6% median above 8 mm radius) |
 
-Background correction halves the limits of agreement. Agreement improves with vessel size, and adult aortas (radius about 12–20 mm) are larger than any vessel in these scans. The 12% spread between neighbouring planes exceeds the planned 5% tolerance, so the tolerance is re-checked on the study's volunteer scans before it is applied, and any failure is traced to plane placement or the lumen mask rather than relaxed. Flow outcomes are measured with `plane_flow`. The polar grid, which assumes a circular lumen of equal area, is used only as the autoencoder input.
+Background correction halves the limits of agreement. Agreement improves with vessel size, and adult aortas (radius about 12–20 mm) are larger than any vessel in these scans. The median 12% spread between neighbouring planes in these small paediatric vessels exceeds the 5% consensus tolerance. Flow outcomes are measured with `plane_flow`. The polar grid, which assumes a circular lumen of equal area, is used only as the autoencoder input.
 
 <p align="center"><img src="figures/Figure_clinical_agreement_matlab.png" width="85%" alt="Bland-Altman agreement with cvi42"></p>
 
-*Figure 5. Bland–Altman comparison of aortic net flow from this pipeline and from Circle cvi42 in 29 planes, (A) with WAR+MSAC background correction and (B) without.*
+*Bland–Altman comparison of aortic net flow from this pipeline and from Circle cvi42 in 29 planes, (A) with WAR+MSAC background correction and (B) without.*
 
 ### 3. Synthetic aortas
 
@@ -163,11 +134,11 @@ The synthetic test asks whether the learned features reflect flow rather than ge
 | Detection rate, helicity difference d = 0.85 | 31% | 29% |
 | Detection rate, helicity difference d = 1.52 | 65% | 71% |
 
-Detection rates come from 1,000 resampled cohorts per scenario, with rank regression adjusted for lumen radius and Benjamini–Hochberg correction over the 8 features. The learned features capture haemodynamics rather than acquisition and are stable across seeds. They partly encode diameter through flow speed, so diameter adjustment is required. Near-wall reversal is poorly captured, which supports measuring flow reversal directly for H1. The autoencoder shows no clear advantage over PCA, and only large differences are detectable at this cohort size, so a negative H2 result would be inconclusive.
+Detection rates come from 1,000 resampled cohorts per scenario, with rank regression adjusted for lumen radius and Benjamini–Hochberg correction over the 8 features. The learned features capture haemodynamics rather than acquisition and are stable across seeds. They partly encode diameter through flow speed, so diameter adjustment is required. Near-wall flow reversal is poorly captured by either feature set, so it is better measured directly. The autoencoder shows no clear advantage over PCA, and with 21 versus 12 cases only large group differences are detectable.
 
 <p align="center"><img src="figures/Figure_synthetic_recovery_matlab.png" width="85%" alt="Synthetic feature recovery"></p>
 
-*Figure 6. (A) Variance of each known factor explained by the learned features. (B) Proportion of 1,000 planted cohorts of 21 versus 12 in which a difference was detected, against the planted helicity difference.*
+*Synthetic test. (A) Variance of each known factor explained by the learned features. (B) Proportion of 1,000 planted cohorts of 21 versus 12 in which a difference was detected, against the planted helicity difference.*
 
 ## Reproducing the results
 
@@ -198,16 +169,15 @@ python synthetic/evaluate.py
 
 ## Figures
 
-| Report figure | Script | Output |
+| Figure | Script | Output |
 |---|---|---|
-| Figure 2, study schematic | Prepared separately. Panel F is redrawn by `figures/schematic/make_panel_F.py` | `figures/Figure_study_schematic.png` |
-| Figure 3A, project timeline | `figures/make_gantt.py` | `figures/Figure_gantt.png`, `.pdf` |
-| Figure 4, phantom validation | `figures/matlab/Figure_phantom_validation.m` (Python version `figures/make_phantom_figures.py`) | `figures/Figure_phantom_validation_matlab.png`, `.pdf` |
-| Figure 5, public scans against cvi42 | `figures/matlab/Figure_clinical_agreement.m` | `figures/Figure_clinical_agreement_matlab.png`, `.pdf` |
-| Figure 6, synthetic test | `figures/matlab/Figure_synthetic_recovery.m` | `figures/Figure_synthetic_recovery_matlab.png`, `.pdf` |
-| Figure A1, literature concept map | `figures/mindmap/make_litmap.py`, then `node render.js 2 lds-literature-map.png pdf` | `figures/mindmap/lds-literature-map.svg`, `.png`, `.pdf` |
+| Phantom validation | `figures/make_phantom_figures.py` (MATLAB version `figures/matlab/Figure_phantom_validation.m`) | `figures/Figure_phantom_validation.*` |
+| Parallel-transport against Frenet frames | `figures/make_phantom_figures.py` | `figures/Figure_frame_comparison.*` |
+| Agreement with Circle cvi42 on public scans | `figures/make_dry_run_figure.py` (MATLAB version `figures/matlab/Figure_clinical_agreement.m`) | `figures/Figure_clinical_agreement.*` |
+| Example public case (flow curves, peak-systolic speed, pathlines) | `validation/clinical/save_case_figure.py` | `figures/clinical_Patient0007/` |
+| Synthetic feature recovery and planted cohorts | `synthetic/plot_results.py` (MATLAB version `figures/matlab/Figure_synthetic_recovery.m`) | `synthetic/results/Figure_synthetic_recovery.*` |
 
-For the MATLAB figures, first write the result tables with `python figures/matlab/export_csv.py`, then run the scripts in MATLAB or Octave (see [`figures/matlab/README.md`](figures/matlab/README.md)). The literature map needs Roboto, which `figures/mindmap/get_fonts.py` prepares after `npm install @fontsource/roboto@5.0.8`. It checks every box, arrow and label for overlaps before writing the SVG.
+For the MATLAB figures, first write the result tables with `python figures/matlab/export_csv.py`, then run the scripts in MATLAB or Octave (see [`figures/matlab/README.md`](figures/matlab/README.md)).
 
 ## Settings policy
 
@@ -215,12 +185,12 @@ The settings in `config/pipeline_config.yaml` were fixed from the phantom result
 
 ## Limitations
 
-- **WSS.** At clinical voxel sizes WSS is underestimated by up to 65%, and no filter removes this bias. WSS is compared between groups only by direction.
+- **WSS.** At clinical voxel sizes WSS is underestimated by up to 65%, and no filter removes this bias, so absolute WSS values should not be compared with other software or studies.
 - **PWV.** PWV is unbiased, but at 12 m/s the transit time over the aorta is about one frame, so individual values in stiff aortas are imprecise.
 - **Phantoms.** The phantoms are numerical. They do not reproduce respiratory motion, irregular anatomy or a specific scanner.
 - **Public scans.** The public scans are paediatric and congenital, from a different scanner, with vessels smaller than adult aortas.
 - **Synthetic flows.** The synthetic flows are simplified analytical fields. They show that the method can separate flow from geometry and acquisition under controlled conditions, not that it will do so in LDS.
-- **Cohort size.** With 21 patients and 12 volunteers, only large effects (about one standard deviation) are detectable.
+- **Sample size.** With groups of 21 and 12, only large differences (about one standard deviation) are detectable.
 
 ## Author
 
@@ -229,7 +199,7 @@ Questions and issues can be raised through [GitHub Issues](https://github.com/em
 
 ## How to cite
 
-If you use this code, please cite the project:
+If you use this code, please cite:
 
 > Gan E. *Deep learning analysis of cardiac 4D Flow MRI in patients with Loeys-Dietz syndrome.* Final year project, Department of Bioengineering, Imperial College London; 2027. https://github.com/emilygan0901/4d-flow-MRI
 
