@@ -1,7 +1,6 @@
 # 4D Flow MRI in Loeys-Dietz syndrome
 
-Final-year project, Department of Bioengineering, Imperial College London.
-Supervisor: Dr Muhammad Usman (Guy's and St Thomas' NHS Foundation Trust).
+
 
 The project uses 4D Flow MRI of the thoracic aorta in 21 patients with
 Loeys-Dietz syndrome and 12 healthy volunteers. It first replicates
